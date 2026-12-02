@@ -1,0 +1,14 @@
+# Weekly production refresh: triggers a pipeline update (incremental) of the
+# prod ecommerce_medallion_sdp pipeline every Sunday at 02:00 Asia/Kolkata.
+# Change the cron or timezone here and redeploy -- it's version-controlled.
+resources:
+  jobs:
+    ecommerce_medallion_sdp_schedule:
+      name: ecommerce_medallion_sdp weekly refresh
+      tasks:
+        - task_key: pipeline-update
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.ecommerce_medallion_sdp.id}
+      schedule:
+        quartz_cron_expression: '0 0 2 ? * SUN'
+        timezone_id: Asia/Kolkata

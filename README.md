@@ -97,6 +97,15 @@ feature branch ──PR──▶ CI: validate dev + prod ──merge──▶ ma
 
 You never manually copy code to production. Merging a PR *is* the deployment.
 
+## Production schedule
+
+`resources/ecommerce_medallion_sdp_schedule.job.yml` defines a scheduled job
+("ecommerce_medallion_sdp weekly refresh") that triggers a pipeline update
+on the prod pipeline every **Sunday at 02:00 Asia/Kolkata** (`0 0 2 ? * SUN`).
+It's a bundle resource, so changing the day/time is a one-line Git change.
+After a weekly refresh you can run the prod tests:
+`databricks bundle run ecommerce_medallion_sdp_tests --target prod`
+
 ## Cheat sheet (run from `ecommerce_medallion_sdp/`)
 
 ```bash
