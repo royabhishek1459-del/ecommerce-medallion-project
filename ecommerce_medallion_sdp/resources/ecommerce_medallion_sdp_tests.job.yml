@@ -1,0 +1,18 @@
+# Data quality test suite: runs after a pipeline update and fails the job
+# (non-zero exit) if any business rule is violated. CI/CD deploys/promotes
+# only when this job passes.
+resources:
+  jobs:
+    ecommerce_medallion_sdp_tests:
+      name: ecommerce_medallion_sdp data quality tests
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: '5'
+      tasks:
+        - task_key: quality_tests
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/ecommerce_medallion_sdp/tests/run_quality_tests.py
+            parameters:
+              - ${var.catalog}

@@ -1,0 +1,19 @@
+resources:
+  pipelines:
+    ecommerce_medallion_sdp:
+      name: ecommerce_medallion_sdp
+      libraries:
+        - glob:
+            include: ../src/ecommerce_medallion_sdp/transformations/**
+      catalog: ${var.catalog}
+      channel: CURRENT
+      continuous: false
+      photon: true
+      root_path: ../src/ecommerce_medallion_sdp
+      schema: bronze
+      serverless: true
+
+      # Injected per environment (dev -> ecommerce_dev, prod -> ecommerce_prod).
+      # bronze.py reads this with spark.conf.get("source.landing_path").
+      configuration:
+        source.landing_path: /Volumes/${var.catalog}/landing/raw_files

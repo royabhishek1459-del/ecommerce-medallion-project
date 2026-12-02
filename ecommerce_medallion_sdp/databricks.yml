@@ -1,0 +1,38 @@
+# Declarative Automation Bundle configuration, more info here: https://docs.databricks.com/en/dev-tools/bundles/settings.html
+bundle:
+  name: "ecommerce_medallion_sdp"
+
+include:
+  - resources/*.yml
+  - resources/*/*.yml
+
+# Shared variables: overridable per target below. `catalog` decides which
+# environment (dev / prod) the pipeline reads and writes — code never hardcodes it.
+variables:
+  catalog:
+    description: "Unity Catalog holding bronze/silver/gold tables and landing data for this environment"
+    default: ecommerce_prod
+
+targets:
+  # The 'dev' target, for development purposes. This target is the default.
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: ecommerce_dev
+    workspace:
+      host: https://dbc-08c839ab-7580.cloud.databricks.com
+
+  # The 'prod' target, used for production deployment.
+  prod:
+    mode: production
+    variables:
+      catalog: ecommerce_prod
+    workspace:
+      host: https://dbc-08c839ab-7580.cloud.databricks.com
+      # We always use /Users/royabhishek1459@gmail.com for all resources to make sure we only have a single copy.
+      root_path: /Users/royabhishek1459@gmail.com/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      # This runs as royabhishek1459@gmail.com in production. We could also use a service principal here,
+      # see https://docs.databricks.com/dev-tools/bundles/permissions.html.
+      user_name: royabhishek1459@gmail.com

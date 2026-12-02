@@ -1,0 +1,58 @@
+# CI/CD for the ecommerce_medallion_sdp Declarative Automation Bundle.
+#
+# Pull request -> validate only (never deploys anything).
+# Push to main -> validate, then deploy the prod target.
+#
+# REQUIRED REPO SECRETS (Settings > Secrets and variables > Actions):
+#   DATABRICKS_HOST  - e.g. https://dbc-08c839ab-7580.cloud.databricks.com
+#   DATABRICKS_TOKEN - a Databricks access token (Settings > Developer > Access tokens)
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate bundle (dev + prod)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ecommerce_medallion_sdp
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Validate bundle
+        run: |
+          databricks bundle validate --target dev
+          databricks bundle validate --target prod
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+  deploy-prod:
+    name: Deploy to production
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ecommerce_medallion_sdp
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Deploy prod target
+        run: databricks bundle deploy --target prod
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
